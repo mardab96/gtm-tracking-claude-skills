@@ -1,5 +1,7 @@
 # 15 Claude Skills for Google Tag Manager and Tracking
 
+Full guide: [15 Claude Skills for Google Tag Manager and Tracking](https://adlume.co/blog/claude-skills-google-tag-manager-tracking/) on the AdLume blog.
+
 A pack of 15 production-ready Claude Skills for GTM, GA4, Google Ads, Meta Pixel+CAPI, consent, click IDs, duplicate events and CRM offline conversions.
 
 Each skill is a self-contained `SKILL.md` with explicit triggers, required inputs, analysis workflow, decision rules, a practical example, output format, and guardrails. Drop them into Claude Code and they activate automatically when their use case matches the conversation.
