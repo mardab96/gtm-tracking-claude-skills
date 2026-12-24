@@ -37,6 +37,11 @@ Do not use this skill for broad analytics theory. Use it when tracking evidence,
 - If platform metrics and downstream data disagree, trust the downstream source for business quality and platform data for delivery mechanics.
 - If the issue could be tracking, offer, audience, page or follow-up, do not collapse it into one cause without evidence.
 - Do not tell the user to edit live tags, containers, consent settings or conversion actions without an approval step.
+- Click ID capture is the first check: gclid or equivalent must be stored on the lead record at form time. No click ID at capture means no match later.
+- Upload cadence vs bidding: stale uploads, for example weekly, feed the model late. State the delay in days.
+- Match rate is the share of uploaded rows the platform accepted. Read it from the import diagnostics. A low match rate with a high capture rate points to format problems.
+- Upload the conversion time as the real stage time, not the upload time.
+- Imported actions go in as secondary until the import is stable. Promoting one to primary is an approval ask.
 
 ## Output format
 
@@ -52,9 +57,18 @@ End with:
 
 ## Practical example
 
-User: "Here are GTM screenshots, platform counts and debug traces for offline conversion import audit. Is this signal safe to trust?"
+Illustrative made-up account, not a real advertiser.
 
-Assistant should: use the supplied evidence, run the workflow above, produce the skill-specific rubric or diagnostic table, and stop at approval-ready recommendations.
+Input: CRM stage "Qualified" imported weekly. 120 leads in the window, 78 have a stored gclid (65%). Import diagnostics accept 61 of 78 uploaded rows. Conversion time set to upload time. Action is primary.
+
+| Finding | Evidence | Signal risk | Fix | Confidence |
+|---|---|---|---|---|
+| 35% of leads have no click ID | 78 of 120 | those leads cannot match | capture click ID in the form hidden field and check the redirect path | high |
+| Upload time used as conversion time | import file | wrong lag and credit | send the stage change time | high |
+| Weekly cadence | schedule | model learns late | move to daily | medium |
+| Primary role on a new import | action list | bidding on an unstable signal | set to secondary until stable | medium |
+
+Match: 61 of 78 accepted = 78%. Decision: fix first. Approval needed: yes. Missing data: diagnostics reasons for the 17 rejected rows.
 
 ## Guardrails
 

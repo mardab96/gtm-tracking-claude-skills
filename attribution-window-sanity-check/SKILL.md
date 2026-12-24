@@ -37,6 +37,10 @@ Do not use this skill for broad analytics theory. Use it when tracking evidence,
 - If platform metrics and downstream data disagree, trust the downstream source for business quality and platform data for delivery mechanics.
 - If the issue could be tracking, offer, audience, page or follow-up, do not collapse it into one cause without evidence.
 - Do not tell the user to edit live tags, containers, consent settings or conversion actions without an approval step.
+- Put every window side by side before comparing any count: Google Ads click and view windows, Meta click and view windows, GA4 lookback, CRM period. Different windows explain gaps without any tracking fault. Read each value from the platform setting, not from memory [platform guidance - verify current docs].
+- Sales cycle test: if the median lead-to-close time is longer than the optimization window, deal-stage signals arrive after the window closes. Recommend an offline import or a shallower event first. A longer window alone does not fix it.
+- Apply the mature-lag safeguard from the `weekly-tracking-signal-readout` count-gap rules before comparing platforms.
+- Mark a break date when windows change. Never restate history under the new window.
 
 ## Output format
 
@@ -52,9 +56,17 @@ End with:
 
 ## Practical example
 
-User: "Here are GTM screenshots, platform counts and debug traces for attribution window sanity check. Is this signal safe to trust?"
+Illustrative made-up account, not a real advertiser.
 
-Assistant should: use the supplied evidence, run the workflow above, produce the skill-specific rubric or diagnostic table, and stop at approval-ready recommendations.
+Input: B2B service, median lead-to-close 45 days. Google Ads click window 30 days. Meta 7-day click, 1-day view. GA4 acquisition lookback 30 days. CRM counts by close date. Finance asks why Meta "wins" in the platform view.
+
+| Finding | Evidence | Signal risk | Fix | Confidence |
+|---|---|---|---|---|
+| Meta window includes 1-day view, Google Ads window here is click-only | settings screenshots | channel comparison is unfair | compare click-only columns | high |
+| 45-day cycle is longer than the 30-day click window | CRM export | closed deals credit nothing | offline import of the deal stage | medium |
+| CRM uses close date, platforms use click date | exports | gaps shift by cycle length | align to click date for the review | medium |
+
+Decision: fix reporting alignment, then monitor. Approval needed: no, this is a reporting change. Missing data: current Meta attribution setting from the live account.
 
 ## Guardrails
 

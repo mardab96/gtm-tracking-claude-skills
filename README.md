@@ -44,7 +44,7 @@ cp -r gtm-tracking-claude-skills/*-* \
 
 ### Option B — Other Claude environments
 
-The skills are plain Markdown with YAML frontmatter and work anywhere Claude can read files. Paste the relevant `SKILL.md` content into context when you want to use it.
+The skills are plain Markdown with YAML frontmatter and work anywhere Claude can read files. Paste the relevant `SKILL.md` content into context when you want to use it. A skill that cites a file under `references/` or `scripts/` works best installed as a folder, so those files resolve; if you paste only the `SKILL.md`, paste the cited file too.
 
 ## How to use
 

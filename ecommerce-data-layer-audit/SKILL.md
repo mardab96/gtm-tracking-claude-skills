@@ -37,6 +37,11 @@ Do not use this skill for broad analytics theory. Use it when tracking evidence,
 - If platform metrics and downstream data disagree, trust the downstream source for business quality and platform data for delivery mechanics.
 - If the issue could be tracking, offer, audience, page or follow-up, do not collapse it into one cause without evidence.
 - Do not tell the user to edit live tags, containers, consent settings or conversion actions without an approval step.
+- Test with a real order, and test the cases that break: coupon applied, multiple quantities, a refund, and a currency other than the default.
+- `value` must equal what the backend counts as revenue. Name the rule: includes or excludes tax and shipping, and say which one the ad platform should receive.
+- `transaction_id` must be unique per order and stable across reloads.
+- Item array fields (`item_id`, `price`, `quantity`) must be numeric where the platform expects numbers. A string price is a defect.
+- Sample at least 5 orders across varied baskets before calling a field correct [heuristic].
 
 ## Output format
 
@@ -52,9 +57,17 @@ End with:
 
 ## Practical example
 
-User: "Here are GTM screenshots, platform counts and debug traces for ecommerce data layer audit. Is this signal safe to trust?"
+Illustrative made-up account, not a real advertiser.
 
-Assistant should: use the supplied evidence, run the workflow above, produce the skill-specific rubric or diagnostic table, and stop at approval-ready recommendations.
+Input: 5 test orders. Order 3 used coupon SAVE10 and quantity 2. Data layer `purchase` shows value 118.00 with `price` as the string "59.00", `quantity` 2. Backend order total 106.20 (coupon applied) plus 12 shipping = 118.20 paid.
+
+| Finding | Evidence | Signal risk | Fix | Confidence |
+|---|---|---|---|---|
+| value ignores the coupon | 118.00 vs 106.20 merchandise net | revenue overstated in ads | send post-discount value, state tax and shipping rule | high |
+| price is a string | order 3 payload | item reports may fail | cast to number | medium |
+| transaction_id stable on reload | orders 1 to 5 | low | none | high |
+
+Decision: fix. Approval needed: yes, data layer edit. Missing data: backend rule for shipping in revenue.
 
 ## Guardrails
 

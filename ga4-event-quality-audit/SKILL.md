@@ -37,6 +37,11 @@ Do not use this skill for broad analytics theory. Use it when tracking evidence,
 - If platform metrics and downstream data disagree, trust the downstream source for business quality and platform data for delivery mechanics.
 - If the issue could be tracking, offer, audience, page or follow-up, do not collapse it into one cause without evidence.
 - Do not tell the user to edit live tags, containers, consent settings or conversion actions without an approval step.
+- Names first: one convention (snake_case, verbs for actions), one name per action. Two names for one action split the data.
+- A key event must map to a business action someone owns. If nobody reads it, mark it as noise, not as a key event.
+- Required parameters per event type: purchase needs `value`, `currency`, `transaction_id`. Lead events need a form or lead type. Missing currency makes value unusable.
+- Compare against backend with the count-gap bands in `weekly-tracking-signal-readout` on matured days.
+- Do not delete or rename events in a live property without an approval step. History does not rename.
 
 ## Output format
 
@@ -52,9 +57,17 @@ End with:
 
 ## Practical example
 
-User: "Here are GTM screenshots, platform counts and debug traces for ga4 event quality audit. Is this signal safe to trust?"
+Illustrative made-up account, not a real advertiser.
 
-Assistant should: use the supplied evidence, run the workflow above, produce the skill-specific rubric or diagnostic table, and stop at approval-ready recommendations.
+Input: GA4 export. Events `form_submit`, `formSubmit` and `lead` all fire from the same contact form. Only `lead` is marked as a key event. `purchase` events lack `currency` on 100% of hits.
+
+| Finding | Evidence | Signal risk | Fix | Confidence |
+|---|---|---|---|---|
+| Three names for one action | event list | counts split, reports disagree | pick one, retire the others in GTM | high |
+| purchase lacks currency | event parameter report | value cannot be summed across currencies | add `currency` to the tag | high |
+| Key event covers only one of three names | key event list | undercounts leads | consolidate before reading trends | medium |
+
+Decision: fix in GTM, test in preview. Approval needed: yes. Missing data: backend lead count for the same matured window.
 
 ## Guardrails
 

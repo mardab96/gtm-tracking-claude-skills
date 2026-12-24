@@ -37,6 +37,11 @@ Do not use this skill for broad analytics theory. Use it when tracking evidence,
 - If platform metrics and downstream data disagree, trust the downstream source for business quality and platform data for delivery mechanics.
 - If the issue could be tracking, offer, audience, page or follow-up, do not collapse it into one cause without evidence.
 - Do not tell the user to edit live tags, containers, consent settings or conversion actions without an approval step.
+- State the type first. Enhanced conversions for web and for leads need different inputs and different checks [platform guidance - verify current docs].
+- Readiness is by field: which of email, phone, name and address reach the tag, in what format, and whether hashing happens in the tag or in your code.
+- Consent comes before match rate. If the user did not consent, user data must not be sent.
+- Read the platform diagnostics for the action, not only the setup screen. Setup can be green while few conversions carry data.
+- Return one of: ready, partial, not ready, needs technical validation, with the one missing item.
 
 ## Output format
 
@@ -52,9 +57,17 @@ End with:
 
 ## Practical example
 
-User: "Here are GTM screenshots, platform counts and debug traces for enhanced conversions readiness check. Is this signal safe to trust?"
+Illustrative made-up account, not a real advertiser.
 
-Assistant should: use the supplied evidence, run the workflow above, produce the skill-specific rubric or diagnostic table, and stop at approval-ready recommendations.
+Input: lead form conversion, enhanced conversions for leads. Form captures email, phone optional. Tag setup shows green. Diagnostics list a low share of conversions with user data. Form does not read consent state.
+
+| Finding | Evidence | Signal risk | Fix | Confidence |
+|---|---|---|---|---|
+| Email is captured and normalized | form payload | fine | none | high |
+| Phone is optional and often empty | form field | lower match coverage | accept, do not force the field | medium |
+| Tag does not check consent | tag settings | compliance risk | gate user data on consent | high |
+
+Readiness: partial. Decision: fix consent gating, then recheck diagnostics after one conversion window. Approval needed: yes. Missing data: diagnostics percentage and region mix.
 
 ## Guardrails
 

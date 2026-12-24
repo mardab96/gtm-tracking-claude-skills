@@ -37,6 +37,10 @@ Do not use this skill for broad analytics theory. Use it when tracking evidence,
 - If platform metrics and downstream data disagree, trust the downstream source for business quality and platform data for delivery mechanics.
 - If the issue could be tracking, offer, audience, page or follow-up, do not collapse it into one cause without evidence.
 - Do not tell the user to edit live tags, containers, consent settings or conversion actions without an approval step.
+- Test by path, not by page: click a real test ad URL carrying gclid, gbraid or wbraid, fbclid and UTMs, then follow the whole path through redirects, consent banner, form and CRM. A parameter that is present on landing but absent in the CRM is lost.
+- Case and encoding matter. A click ID that changed case or was URL-decoded twice will not match at import. Compare character by character, not by eye.
+- A UTM that is overwritten after landing (second page view, internal link carrying UTMs) is a defect even if the first hit was right.
+- Judge loss per path with at least 10 test clicks per entry URL, and report the share lost out of those, not a single anecdote [heuristic].
 
 ## Output format
 
@@ -52,9 +56,16 @@ End with:
 
 ## Practical example
 
-User: "Here are GTM screenshots, platform counts and debug traces for click id and utm sanitization check. Is this signal safe to trust?"
+Illustrative made-up account, not a real advertiser.
 
-Assistant should: use the supplied evidence, run the workflow above, produce the skill-specific rubric or diagnostic table, and stop at approval-ready recommendations.
+Input: 10 test clicks on one Google Ads landing URL with gclid and UTMs, followed to the CRM. 10 of 10 kept gclid on landing. 4 of 10 arrived via a redirect that dropped the query string, so gclid was empty in the CRM. 2 of 10 had utm_source overwritten by an internal link carrying `?utm_source=homepage`.
+
+| Finding | Evidence | Signal risk | Fix | Confidence |
+|---|---|---|---|---|
+| Redirect drops query string | 4 of 10 test clicks, CRM gclid empty | offline import cannot match those leads | preserve parameters on the redirect rule, retest 10 clicks | high |
+| Internal link overwrites utm_source | 2 of 10 | channel report shows "homepage" | remove UTMs from internal links | medium |
+
+Decision: fix. Approval needed: yes, the redirect rule is a live site change. 10 clicks is a small sample, so rerun after the fix. Missing data: share of real traffic using the redirect path.
 
 ## Guardrails
 

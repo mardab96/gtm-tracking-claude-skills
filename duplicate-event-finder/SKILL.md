@@ -51,6 +51,10 @@ Then call out:
 - If platform metrics and downstream data disagree, trust the downstream source for business quality and platform data for delivery mechanics.
 - If the issue could be tracking, offer, audience, page or follow-up, do not collapse it into one cause without evidence.
 - Do not tell the user to edit live tags, containers, consent settings or conversion actions without an approval step.
+- Classify, do not assume: confirmed (same user action, two events, same ID or timestamp within seconds), probable, possible, unproven. Only confirmed items get a fix.
+- Source inventory before counts. Plugin, GTM tag, native integration and server container can all fire one event.
+- Compare counts for the same matured window, using the count-gap bands in `weekly-tracking-signal-readout`. Count differences alone never confirm a duplicate.
+- Check the refresh and back-button cases for the thank-you page. A page that fires on reload creates duplicates without any tag fault.
 
 ## Output format
 
@@ -66,9 +70,17 @@ End with:
 
 ## Practical example
 
-User: "Here are GTM screenshots, platform counts and debug traces for duplicate event finder. Is this signal safe to trust?"
+Illustrative made-up account, not a real advertiser.
 
-Assistant should: use the supplied evidence, run the workflow above, produce the skill-specific rubric or diagnostic table, and stop at approval-ready recommendations.
+Input: GA4 `generate_lead` is 30% above CRM leads. Sources: one GTM tag on form submit, one on the thank-you page view, and a plugin event. Test: one submission produced two GA4 hits 2 seconds apart, then a page reload produced a third.
+
+| Finding | Class | Evidence | Next step |
+|---|---|---|---|
+| Submit tag and thank-you tag both fire | confirmed | two hits, 2 seconds apart | keep one trigger |
+| Reload fires a third hit | confirmed | debug view | fire only once per submission ID |
+| Plugin event | possible | name matches, not seen in test | check plugin settings in preview |
+
+Decision: fix the confirmed two first. Approval needed: yes, GTM publish. Missing data: whether the plugin event reaches GA4.
 
 ## Guardrails
 

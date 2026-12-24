@@ -37,6 +37,11 @@ Do not use this skill for broad analytics theory. Use it when tracking evidence,
 - If platform metrics and downstream data disagree, trust the downstream source for business quality and platform data for delivery mechanics.
 - If the issue could be tracking, offer, audience, page or follow-up, do not collapse it into one cause without evidence.
 - Do not tell the user to edit live tags, containers, consent settings or conversion actions without an approval step.
+- Segment before concluding: iOS vs non-iOS, Safari vs other browsers, by campaign. A whole-account drop is not an iOS finding.
+- Browser cookie limits shorten how long a click can be linked to a later conversion, which hurts longer cycles most [platform guidance - verify current browser docs].
+- Reported CPA on affected segments is likely overstated because conversions are undercounted. Say direction. Never present a corrected CPA as a measured number.
+- Rule out creative, landing page, audience and bidding changes in the same period before blaming privacy.
+- Improvement list: server-side events, first-party click ID capture, offline import. Each is an approval ask.
 
 ## Output format
 
@@ -52,9 +57,16 @@ End with:
 
 ## Practical example
 
-User: "Here are GTM screenshots, platform counts and debug traces for ios privacy signal loss review. Is this signal safe to trust?"
+Illustrative made-up account, not a real advertiser.
 
-Assistant should: use the supplied evidence, run the workflow above, produce the skill-specific rubric or diagnostic table, and stop at approval-ready recommendations.
+Input: Meta and Google Ads, 8 weeks. iOS Safari CPA reads 40% above Android Chrome for the same campaigns. Sales cycle about 21 days. No creative or bid change in the window. Backend lead share from iOS is similar to the click share.
+
+| Finding | Evidence | Signal risk | Fix | Confidence |
+|---|---|---|---|---|
+| iOS Safari CPA gap with matching backend share | platform split vs backend | platform undercounts iOS conversions, real CPA likely closer | read the gap as direction, do not cut iOS budget on this | medium |
+| Long cycle plus short cookie life | 21-day cycle | late conversions drop out of attribution | capture click ID on landing, add offline import | medium |
+
+Decision: monitor and fix capture. Approval needed: yes for the tracking changes. Missing data: backend lead share by device for the full window.
 
 ## Guardrails
 

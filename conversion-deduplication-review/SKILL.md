@@ -37,6 +37,10 @@ Do not use this skill for broad analytics theory. Use it when tracking evidence,
 - If platform metrics and downstream data disagree, trust the downstream source for business quality and platform data for delivery mechanics.
 - If the issue could be tracking, offer, audience, page or follow-up, do not collapse it into one cause without evidence.
 - Do not tell the user to edit live tags, containers, consent settings or conversion actions without an approval step.
+- Name the key per platform. Meta browser and server events dedupe on matching `event_name` and `event_id` [platform guidance - verify the current window in docs]. Google Ads dedupes on `transaction_id` for purchase style actions. A shared key must be identical in both paths, not regenerated.
+- Do not ask for a fix until you have one reproducible trace: one real test order showing browser and server events with their IDs side by side.
+- Two integrations for one platform (plugin plus manual tag) are a duplicate source until proven otherwise.
+- Do not tell the user to delete one path. Server events often cover users the browser path loses, so recommend aligning keys.
 
 ## Output format
 
@@ -52,9 +56,16 @@ End with:
 
 ## Practical example
 
-User: "Here are GTM screenshots, platform counts and debug traces for conversion deduplication review. Is this signal safe to trust?"
+Illustrative made-up account, not a real advertiser.
 
-Assistant should: use the supplied evidence, run the workflow above, produce the skill-specific rubric or diagnostic table, and stop at approval-ready recommendations.
+Input: test order #T-1042. Browser Pixel purchase: event_id `ord_1042`. Server CAPI purchase: event_id `1042-1738`. Meta purchases are above backend orders. Google Ads uses `transaction_id` = `1042`.
+
+| Finding | Evidence | Signal risk | Fix | Confidence |
+|---|---|---|---|---|
+| Browser and server event_id differ | trace above | Meta counts both | send the same event_id from the data layer to both paths | high |
+| Google Ads transaction_id stable | trace | low | none | high |
+
+Decision: fix, with a retest on 3 fresh orders. Approval needed: yes, tag and server edits. Missing data: Meta deduplication diagnostics for the last 7 matured days.
 
 ## Guardrails
 

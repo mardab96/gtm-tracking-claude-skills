@@ -51,6 +51,11 @@ Then call out:
 - If platform metrics and downstream data disagree, trust the downstream source for business quality and platform data for delivery mechanics.
 - If the issue could be tracking, offer, audience, page or follow-up, do not collapse it into one cause without evidence.
 - Do not tell the user to edit live tags, containers, consent settings or conversion actions without an approval step.
+- Optimization only on primary actions. Anything in "include in conversions" feeds bidding. List each action with its role before saying anything else.
+- Counting method: "one" suits leads, "every" suits purchases. A lead action set to "every" counts repeat submits as new leads.
+- Value: a fixed placeholder value is not revenue. Say whether values are dynamic, static or missing.
+- Attribution model and window must match the decision. Do not recommend raising the window to hide a count gap.
+- Bidding readiness is a verdict: safe to optimize, fix first, monitor, or ask for more data. Use the count-gap bands in `weekly-tracking-signal-readout`.
 
 ## Output format
 
@@ -66,9 +71,16 @@ End with:
 
 ## Practical example
 
-User: "Here are GTM screenshots, platform counts and debug traces for google ads conversion tracking audit. Is this signal safe to trust?"
+Illustrative made-up account, not a real advertiser.
 
-Assistant should: use the supplied evidence, run the workflow above, produce the skill-specific rubric or diagnostic table, and stop at approval-ready recommendations.
+Input: 5 conversion actions. "Form submit" is primary, counting "every". "Thank-you view" is also primary and fires for the same lead. "Phone call" is secondary. Account is on Maximize Conversions.
+
+| Finding | Evidence | Signal risk | Fix | Confidence |
+|---|---|---|---|---|
+| Two primary actions for one lead | action list | each lead counts about twice, bidding learns from inflated volume | demote "Thank-you view" to secondary | high |
+| Lead action set to "every" | settings | repeat submits count | switch to "one" | high |
+
+Readiness: fix first. Approval needed: yes, conversion setting changes affect bidding, so schedule outside a busy week. Missing data: CRM lead count for the same matured window.
 
 ## Guardrails
 

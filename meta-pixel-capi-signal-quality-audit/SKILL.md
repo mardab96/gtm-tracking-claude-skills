@@ -37,6 +37,11 @@ Do not use this skill for broad analytics theory. Use it when tracking evidence,
 - If platform metrics and downstream data disagree, trust the downstream source for business quality and platform data for delivery mechanics.
 - If the issue could be tracking, offer, audience, page or follow-up, do not collapse it into one cause without evidence.
 - Do not tell the user to edit live tags, containers, consent settings or conversion actions without an approval step.
+- Inventory events by source: Pixel, CAPI, partner integration. For each, check event_name, event_id and the match keys sent.
+- Event Match Quality is a Meta-reported score per event. Read it for the events that are optimized, not the average [platform guidance - verify current docs].
+- Deduplication works only with matching event_name and event_id on both paths. Check the deduplication diagnostic, then a real test event.
+- Delayed server events can miss the optimization moment. Note the delay between action and server event.
+- Never advise sending more personal fields without consent. Match quality does not outrank consent.
 
 ## Output format
 
@@ -52,9 +57,17 @@ End with:
 
 ## Practical example
 
-User: "Here are GTM screenshots, platform counts and debug traces for meta pixel capi signal quality audit. Is this signal safe to trust?"
+Illustrative made-up account, not a real advertiser.
 
-Assistant should: use the supplied evidence, run the workflow above, produce the skill-specific rubric or diagnostic table, and stop at approval-ready recommendations.
+Input: Purchase and Lead events. Pixel plus a CAPI partner integration. Purchase EMQ shows "OK". CAPI Purchase arrives 20 minutes after the action. Deduplication diagnostic reports many events not deduplicated. Backend orders are below Meta purchases.
+
+| Finding | Evidence | Signal risk | Fix | Confidence |
+|---|---|---|---|---|
+| Duplicate Purchase from two paths | diagnostic plus count above backend | optimization learns from inflated purchases | align event_id on both paths | high |
+| Server event delayed 20 minutes | event timestamps | late signal | send at order time | medium |
+| EMQ "OK" on Purchase | Events Manager | match coverage could improve | add hashed email where consent exists | low |
+
+Decision: fix duplicates first. Approval needed: yes. Missing data: event_id in a test payload.
 
 ## Guardrails
 
